@@ -172,9 +172,11 @@ def get_dashboard_overview(
     )
     category_revenue = [{"name": r.name, "value": round(float(r.rev), 2)} for r in cat_rows]
 
-    # Peak hour distribution
+    # Peak hour distribution (dialect-aware for SQLite and PostgreSQL)
+    is_sqlite = db.bind.dialect.name == "sqlite"
+    hour_expr = func.strftime("%H", Sale.sold_at) if is_sqlite else func.extract("hour", Sale.sold_at)
     hour_rows = (
-        db.query(func.strftime("%H", Sale.sold_at).label("hr"), func.sum(SaleItem.quantity).label("qty"))
+        db.query(hour_expr.label("hr"), func.sum(SaleItem.quantity).label("qty"))
         .join(SaleItem, Sale.id == SaleItem.sale_id)
         .filter(Sale.institution_id == inst_id, func.date(Sale.sold_at) >= start_date, func.date(Sale.sold_at) <= end_date)
         .group_by("hr")

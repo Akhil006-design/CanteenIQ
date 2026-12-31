@@ -3,6 +3,13 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from app.core.config import settings
 
 database_url = settings.DATABASE_URL
+# Use the installed psycopg2 driver instead of psycopg v3
+if database_url.startswith("postgresql+psycopg://"):
+    database_url = database_url.replace(
+        "postgresql+psycopg://",
+        "postgresql+psycopg2://",
+        1,
+    )
 # SQLAlchemy 2.x requires postgresql:// rather than legacy postgres://
 if database_url.startswith("postgres://"):
     database_url = database_url.replace("postgres://", "postgresql://", 1)
